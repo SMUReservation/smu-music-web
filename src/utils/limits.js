@@ -35,12 +35,3 @@ export function checkLimit(myReservations, newReservation) {
   return null;
 }
 
-// 확인용: 나중에 지우기
-const morning = { roomId: 1, start: '09:00', end: '12:00' };
-const afternoon = { roomId: 2, start: '13:00', end: '16:00' };
-console.log('1', checkLimit([], morning));
-console.log('2', checkLimit([], { roomId: 1, start: '09:00', end: '13:00' }));
-console.log('3', checkLimit([morning], { roomId: 1, start: '19:00', end: '20:00' }));
-console.log('4', checkLimit([morning], { roomId: 1, start: '19:00', end: '21:00' }));
-console.log('5', checkLimit([morning, afternoon], { roomId: 3, start: '16:00', end: '17:00' }));
-console.log('6', checkLimit([morning, afternoon], { roomId: 3, start: '18:00', end: '20:00' }));
