@@ -24,14 +24,34 @@ function sumDaytime(list) {
   }, 0);
 }
 
-// 한도를 넘으면 이유를, 괜찮으면 null을 돌려주기
-export function checkLimit(myReservations, newReservation) {
-  const all = [...myReservations, newReservation];
-  const sameRoom = all.filter((r) => r.roomId === newReservation.roomId);
+// 남은 한도 구하기 (단위: 분)
+// myReservations: 같은 날짜의 내 예약 목록
+export function getLeftLimits(myReservations, roomId) {
+  const sameRoom = myReservations.filter((r) => r.roomId === roomId);
 
-  if (sumDaytime(all) > DAILY_LIMIT) return 'DAILY_LIMIT';
-  if (sumDaytime(sameRoom) > ROOM_DAYTIME_LIMIT) return 'ROOM_LIMIT';
-  if (sumTotal(sameRoom) > ROOM_TOTAL_LIMIT) return 'ROOM_LIMIT';
-  return null;
+  return {
+    daily: Math.max(0, DAILY_LIMIT - sumDaytime(myReservations)),
+    roomDaytime: Math.max(0, ROOM_DAYTIME_LIMIT - sumDaytime(sameRoom)),
+    roomTotal: Math.max(0, ROOM_TOTAL_LIMIT - sumTotal(sameRoom)),
+  };
 }
 
+// 넘은 한도를 모두 목록으로 돌려주기 (괜찮으면 빈 목록 [])
+// reason: 이유, limit: 원래 한도, left: 남은 한도
+export function checkLimits(myReservations, newReservation) {
+  const left = getLeftLimits(myReservations, newReservation.roomId);
+  const daytime = sumDaytime([newReservation]);
+  const total = sumTotal([newReservation]);
+
+  const overLimits = [];
+  if (daytime > left.daily) {
+    overLimits.push({ reason: 'DAILY_LIMIT', limit: DAILY_LIMIT, left: left.daily });
+  }
+  if (daytime > left.roomDaytime) {
+    overLimits.push({ reason: 'ROOM_DAYTIME_LIMIT', limit: ROOM_DAYTIME_LIMIT, left: left.roomDaytime });
+  }
+  if (total > left.roomTotal) {
+    overLimits.push({ reason: 'ROOM_TOTAL_LIMIT', limit: ROOM_TOTAL_LIMIT, left: left.roomTotal });
+  }
+  return overLimits;
+}
